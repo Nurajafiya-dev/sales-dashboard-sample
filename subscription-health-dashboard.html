@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subscription health: sample dashboard</title>
+<meta name="claude:search" content="A sample analytics dashboard for a fictional subscription software business, built with illustrative data. It shows net revenue retention, monthly churn, retention by onboarding completion and feature adoption, each followed by a plain recommendation. Similar to a SaaS customer health or retention report.">
+<style>
+:root{--bg:#f6f8f9;--card:#fff;--ink:#16232b;--mute:#5d6b74;--line:#dbe2e6;--teal:#0b6b6f;--rust:#b4491f;--grid:#e6ecef;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171b;--card:#162228;--ink:#e8eff2;--mute:#9db0ba;--line:#26363e;--teal:#4cc2c6;--rust:#f08a5d;--grid:#22313a}}
+:root[data-theme="dark"]{--bg:#0f171b;--card:#162228;--ink:#e8eff2;--mute:#9db0ba;--line:#26363e;--teal:#4cc2c6;--rust:#f08a5d;--grid:#22313a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.note{border-left:3px solid var(--rust);padding:6px 12px;color:var(--mute);font-size:.9rem;margin:0 0 24px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.kpi b{display:block;font-size:1.5rem;line-height:1.2}
+.kpi span{color:var(--mute);font-size:.85rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin-bottom:16px}
+h2{font-size:1.05rem;margin:0 0 4px}
+.cap{color:var(--mute);font-size:.88rem;margin:0 0 10px}
+.chart{overflow-x:auto}
+svg{display:block;width:100%;height:auto;min-width:420px}
+svg text{fill:var(--mute);font-size:11px;font-family:inherit}
+.rec{margin:12px 0 0;padding:10px 12px;background:var(--bg);border-radius:4px;font-size:.95rem}
+.rec b{color:var(--teal)}
+</style>
+</head>
+<body>
+<main>
+<h1>Subscription health: where retention is won</h1>
+<p class="sub">A sample view of how I would report retention, churn and adoption to leadership, with a recommendation beside every chart.</p>
+<p class="note">All figures are illustrative sample data for a fictional software company. No real company or customer information is used.</p>
+<div class="kpis" id="kpis"></div>
+<section><h2>Net revenue retention, last 12 months</h2><p class="cap">Revenue kept and expanded from existing customers. Above 100% means expansion is outrunning losses.</p><div class="chart" id="c1"></div>
+<p class="rec"><b>Recommendation:</b> NRR passed 100% in March and has kept climbing. Protect it by tying account managers’ expansion targets to the accounts that adopted two or more features, since those drive the gain.</p></section>
+<section><h2>Monthly logo churn</h2><p class="cap">Share of customers lost each month.</p><div class="chart" id="c2"></div>
+<p class="rec"><b>Recommendation:</b> Churn has fallen steadily from 2.8% to 1.7%. Keep tracking it by customer size, because a falling average can hide losses among larger accounts.</p></section>
+<section><h2>Six-month retention by onboarding completion</h2><p class="cap">Share of customers still active six months after sign-up.</p><div class="chart" id="c3"></div>
+<p class="rec"><b>Recommendation:</b> Customers who finish onboarding stay far longer than those who don’t. Flag accounts with an unfinished setup after 14 days and have customer success contact them first.</p></section>
+<section><h2>Feature adoption across active accounts</h2><p class="cap">Share of active accounts using each feature in the last 30 days.</p><div class="chart" id="c4"></div>
+<p class="rec"><b>Recommendation:</b> Integrations are the least used feature. Test a guided setup prompt for it, then check whether accounts that adopt it renew at a higher rate before investing further.</p></section>
+</main>
+<script>
+var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var NRR=[98,99,101,100,102,103,102,104,105,104,106,107];
+var CH=[2.8,2.6,2.7,2.4,2.3,2.4,2.1,2.0,2.2,1.9,1.8,1.7];
+var ON=[["Finished onboarding",91],["Partly finished",78],["Did not finish",61]];
+var AD=[["Partner directory",88],["Deal registration",64],["Reporting",47],["Integrations",29]];
+var K=[["107%","Net revenue retention, December"],["1.7%","Monthly logo churn, December"],["91% vs 61%","Six-month retention, finished vs unfinished onboarding"]];
+document.getElementById("kpis").innerHTML=K.map(function(k){return '<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>'}).join("");
+var NS="http://www.w3.org/2000/svg";
+function line(id,data,lo,hi,unit,color,ticks){
+var W=640,H=240,L=42,R=14,T=14,B=28,s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Line chart">';
+function y(v){return T+(H-T-B)*(1-(v-lo)/(hi-lo))}
+function x(i){return L+(W-L-R)*i/(data.length-1)}
+ticks.forEach(function(t){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--grid)"/><text x="'+(L-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+t+unit+'</text>'});
+var p=data.map(function(v,i){return x(i)+","+y(v)}).join(" ");
+s+='<polyline points="'+p+'" fill="none" stroke="var(--'+color+')" stroke-width="2.5"/>';
+data.forEach(function(v,i){s+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.5" fill="var(--'+color+')"/>';s+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+M[i]+'</text>'});
+var li=data.length-1;s+='<text x="'+x(li)+'" y="'+(y(data[li])-10)+'" text-anchor="end" style="fill:var(--ink);font-weight:600">'+data[li]+unit+'</text>';
+document.getElementById(id).innerHTML=s+'</svg>'}
+function bars(id,rows,color){
+var W=640,rh=44,H=rows.length*rh+10,L=150,R=48,s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Bar chart">';
+rows.forEach(function(r,i){var w=(W-L-R)*r[1]/100,yy=i*rh+6;
+s+='<text x="'+(L-10)+'" y="'+(yy+19)+'" text-anchor="end" style="fill:var(--ink)">'+r[0]+'</text><rect x="'+L+'" y="'+yy+'" width="'+w+'" height="26" rx="3" fill="var(--'+color+')"/><text x="'+(L+w+6)+'" y="'+(yy+19)+'" style="fill:var(--ink);font-weight:600">'+r[1]+'%</text>'});
+document.getElementById(id).innerHTML=s+'</svg>'}
+line("c1",NRR,96,108,"%","teal",[96,100,104,108]);
+line("c2",CH,1.5,3,"%","rust",[1.5,2,2.5,3]);
+bars("c3",ON,"teal");
+bars("c4",AD,"teal");
+</script>
+</body>
+</html>
